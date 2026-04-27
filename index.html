@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>终身瘦 · 客户初筛工具</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+  background: #f5f3ef;
+  color: #1a1a1a;
+  font-size: 14px;
+  min-height: 100vh;
+}
+
+/* ── Top nav tabs ── */
+.app-header {
+  background: #fff;
+  border-bottom: 1px solid #e8e4de;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.app-title {
+  text-align: center;
+  padding: 14px 20px 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1a1a1a;
+  letter-spacing: .3px;
+}
+.tab-bar {
+  display: flex;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 16px;
+  gap: 0;
+}
+.tab-btn {
+  flex: 1;
+  padding: 11px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #aaa;
+  background: none;
+  border: none;
+  border-bottom: 2.5px solid transparent;
+  cursor: pointer;
+  transition: color .15s, border-color .15s;
+  font-family: inherit;
+  text-align: center;
+}
+.tab-btn.active { color: #2d5cb8; border-color: #4a7cdc; }
+.tab-btn:hover:not(.active) { color: #666; }
+
+/* ── Shared layout ── */
+.tab-content { display: none; padding: 22px 16px 60px; }
+.tab-content.active { display: block; }
+.container { max-width: 720px; margin: 0 auto; }
+
+/* ── Cards ── */
+.card {
+  background: #fff;
+  border-radius: 14px;
+  border: 1px solid #e8e4de;
+  padding: 20px 22px;
+  margin-bottom: 14px;
+}
+.card-title {
+  font-size: 14px; font-weight: 600; color: #1a1a1a;
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 9px;
+}
+.card-title .num {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #f5f3ef;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: #888; flex-shrink: 0;
+}
+.hint { font-size: 11.5px; color: #999; margin: -10px 0 14px; }
+
+/* ── Stepper ── */
+.stepper {
+  display: flex; align-items: center;
+  margin-bottom: 20px;
+  background: #fff;
+  border-radius: 14px;
+  padding: 13px 18px;
+  border: 1px solid #e8e4de;
+}
+.sd {
+  width: 27px; height: 27px; border-radius: 50%;
+  border: 1.5px solid #ccc; background: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600; color: #aaa; flex-shrink: 0;
+  transition: all .2s;
+}
+.sd.active { background: #f0f5ff; border-color: #4a7cdc; color: #2d5cb8; }
+.sd.done   { background: #f0faf4; border-color: #3ba55d; color: #2d8a4e; }
+.sl { flex: 1; height: 1px; background: #e0ddd8; margin: 0 4px; }
+.step-label { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.step-label span { font-size: 10px; color: #bbb; white-space: nowrap; }
+.step-label span.active { color: #4a7cdc; }
+.step-label span.done   { color: #3ba55d; }
+
+/* ── Fields ── */
+.fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.fg { display: flex; flex-direction: column; gap: 5px; }
+.fl { font-size: 12px; color: #888; }
+input[type="text"], input[type="number"], textarea, select {
+  width: 100%; padding: 8px 11px;
+  border: 1px solid #ddd; border-radius: 8px;
+  font-size: 13px; font-family: inherit;
+  background: #fff; color: #1a1a1a;
+  outline: none; transition: border-color .15s;
+}
+input:focus, textarea:focus { border-color: #4a7cdc; }
+textarea { resize: vertical; }
+
+/* ── Radio pills ── */
+.rps { display: flex; flex-wrap: wrap; gap: 7px; }
+.rp {
+  padding: 6px 14px; border: 1px solid #ddd; border-radius: 20px;
+  font-size: 12.5px; cursor: pointer; color: #666; background: #fff;
+  transition: all .15s; user-select: none;
+}
+.rp:hover { background: #f8f6f2; border-color: #bbb; }
+.rp.act { background: #f0f5ff; border-color: #4a7cdc; color: #2d5cb8; font-weight: 500; }
+
+/* ── Taste ── */
+.taste-row { display: grid; grid-template-columns: 76px 1fr; gap: 10px; align-items: center; margin-bottom: 9px; }
+.tm { font-size: 12px; color: #888; }
+.tps { display: flex; gap: 7px; }
+.tp { padding: 5px 13px; border: 1px solid #ddd; border-radius: 20px; font-size: 12px; cursor: pointer; color: #666; background: #fff; transition: all .15s; user-select: none; }
+.tp.s-sweet { background: #fdf0f5; border-color: #d4537e; color: #993556; font-weight: 500; }
+.tp.s-salty { background: #eef4fd; border-color: #4a7cdc; color: #2d5cb8; font-weight: 500; }
+.tp.s-spicy { background: #fef7ec; border-color: #c98a1a; color: #8a5e0e; font-weight: 500; }
+.tp.s-mild  { background: #f0f9ee; border-color: #4da356; color: #2d7a35; font-weight: 500; }
+
+/* ── Check items ── */
+.cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 8px; }
+.ci {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 11px; border: 1px solid #e4e0d8; border-radius: 9px;
+  cursor: pointer; transition: all .15s; user-select: none;
+}
+.ci:hover { background: #f8f6f2; }
+.ci.sel { background: #f0f5ff; border-color: #4a7cdc; }
+.ci .cb {
+  width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid #ccc;
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; background: #fff; transition: all .15s;
+}
+.ci.sel .cb { background: #4a7cdc; border-color: #4a7cdc; color: #fff; }
+.ci .cl { font-size: 12.5px; color: #333; }
+.ci.sel .cl { color: #2d5cb8; }
+
+/* ── Nav buttons ── */
+.nav { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+.btn-back { padding: 9px 22px; border: 1px solid #ddd; border-radius: 9px; background: #fff; color: #888; font-size: 13px; cursor: pointer; transition: all .15s; font-family: inherit; }
+.btn-back:hover { background: #f8f6f2; }
+.btn-next { padding: 9px 24px; border: 1px solid #4a7cdc; border-radius: 9px; background: #f0f5ff; color: #2d5cb8; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .15s; font-family: inherit; }
+.btn-next:hover { background: #e4edfc; }
+.btn-print { padding: 9px 22px; border: 1px solid #3ba55d; border-radius: 9px; background: #f0faf4; color: #2d8a4e; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .15s; font-family: inherit; }
+.btn-print:hover { background: #e2f5e9; }
+
+/* ── Results ── */
+.result-badge { display: inline-flex; align-items: center; gap: 5px; border-radius: 20px; padding: 4px 14px; font-size: 12px; font-weight: 600; margin-bottom: 14px; }
+.rt { background: #fff; border: 1px solid #e8e4de; border-radius: 12px; padding: 13px 16px; margin-bottom: 10px; transition: border-color .2s; }
+.rt.winner { border-width: 1.5px; }
+.rh { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.rdot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+.rname { font-size: 13px; font-weight: 600; }
+.rsub { font-size: 11px; color: #aaa; margin-left: 3px; }
+.rscore { margin-left: auto; font-size: 17px; font-weight: 700; color: #aaa; }
+.btrack { height: 8px; background: #f0ede8; border-radius: 4px; overflow: hidden; }
+.bfill { height: 100%; border-radius: 4px; background: #c8c2ba; transition: width .7s cubic-bezier(.4,0,.2,1); }
+
+/* ── Profile card ── */
+.profile-card { background: #f8f6f2; border-radius: 10px; padding: 13px 16px; margin-bottom: 16px; font-size: 12.5px; }
+.profile-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 4px; }
+.pk { color: #999; }
+.pv { font-weight: 600; margin-left: 4px; }
+
+/* ── Signals ── */
+.signal { display: flex; align-items: flex-start; gap: 8px; padding: 8px 12px; background: #fffbf2; border: 1px solid #f0d080; border-radius: 9px; margin-bottom: 8px; font-size: 12.5px; }
+.signal .icon { color: #c08000; flex-shrink: 0; margin-top: 1px; }
+
+/* ── Divider / section row ── */
+.divider { height: 1px; background: #f0ede8; margin: 14px 0; }
+.section-row { margin-bottom: 15px; }
+.section-row:last-child { margin-bottom: 0; }
+
+/* ── Photo upload ── */
+.photo-upload-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 4px; }
+.photo-slot {
+  position: relative; aspect-ratio: 3/4;
+  border: 1.5px dashed #d0cbc2; border-radius: 12px;
+  background: #faf8f5;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer; overflow: hidden; transition: border-color .2s, background .2s;
+}
+.photo-slot:hover { border-color: #4a7cdc; background: #f4f8ff; }
+.photo-slot.has-img { border-style: solid; border-color: #b0c8f0; }
+.photo-slot input[type="file"] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; z-index: 2; }
+.photo-placeholder { display: flex; flex-direction: column; align-items: center; gap: 7px; pointer-events: none; }
+.photo-placeholder .p-icon { font-size: 26px; color: #ccc; }
+.photo-placeholder .p-label { font-size: 12px; font-weight: 600; color: #888; }
+.photo-placeholder .p-hint { font-size: 10.5px; color: #bbb; }
+.photo-preview { position: absolute; inset: 0; background-size: cover; background-position: center top; border-radius: 10px; display: none; }
+.photo-slot.has-img .photo-preview { display: block; }
+.photo-slot.has-img .photo-placeholder { display: none; }
+.photo-remove {
+  position: absolute; top: 6px; right: 6px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: rgba(0,0,0,0.45); color: #fff; font-size: 13px;
+  display: none; align-items: center; justify-content: center;
+  cursor: pointer; z-index: 3; border: none; line-height: 1;
+}
+.photo-slot.has-img .photo-remove { display: flex; }
+.photo-slot-label { font-size: 11px; color: #999; text-align: center; margin-top: 5px; }
+.report-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+.report-photo-wrap { display: flex; flex-direction: column; gap: 5px; }
+.report-photo-img { width: 100%; aspect-ratio: 3/4; object-fit: cover; object-position: center top; border-radius: 8px; border: 1px solid #e0ddd8; }
+.report-photo-lbl { font-size: 11px; color: #999; text-align: center; }
+
+/* ── Guide tab styles ── */
+.guide-intro { text-align: center; margin-bottom: 22px; }
+.guide-intro h2 { font-size: 18px; font-weight: 700; color: #1a1a1a; margin-bottom: 5px; }
+.guide-intro p { font-size: 13px; color: #888; }
+
+.angle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+@media (max-width: 560px) { .angle-grid { grid-template-columns: 1fr; } }
+
+.angle-card { background: #fff; border-radius: 14px; border: 1px solid #e8e4de; padding: 18px 16px; position: relative; overflow: hidden; }
+.angle-card.key-card { border-color: #c94070; border-width: 1.5px; }
+.key-badge { position: absolute; top: 10px; right: 10px; background: #c94070; color: #fff; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+.angle-icon { font-size: 26px; margin-bottom: 10px; }
+.angle-name { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+.angle-card.key-card .angle-name { color: #c94070; }
+.point-list { list-style: none; }
+.point-list li { font-size: 12px; line-height: 1.55; color: #555; padding: 5px 0; border-bottom: 1px solid #f2ede6; display: flex; gap: 7px; align-items: flex-start; }
+.point-list li:last-child { border-bottom: none; }
+.point-list li::before { content: '·'; color: #ccc; font-size: 16px; line-height: 1.2; flex-shrink: 0; }
+
+.section-card { background: #fff; border-radius: 14px; border: 1px solid #e8e4de; padding: 20px 22px; margin-bottom: 14px; }
+.section-title { font-size: 14px; font-weight: 700; color: #1a1a1a; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.section-title .si { font-size: 17px; }
+
+.signal-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.signal-table th { background: #f8f6f2; padding: 8px 12px; text-align: left; font-weight: 600; color: #666; border-bottom: 1px solid #ede9e2; }
+.signal-table td { padding: 9px 12px; border-bottom: 1px solid #f2ede6; vertical-align: top; line-height: 1.5; color: #444; }
+.signal-table tr:last-child td { border-bottom: none; }
+.signal-table tr:hover td { background: #faf8f5; }
+
+.tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; margin-right: 4px; }
+.tag-tang  { background: #fdf0f5; color: #c94070; border: 1px solid #f0b0c8; }
+.tag-yan   { background: #eef4fd; color: #2d5cb8; border: 1px solid #9ab8ef; }
+.tag-shui  { background: #edf9f3; color: #0e7a5a; border: 1px solid #7ecfad; }
+.tag-wangu { background: #fef8ec; color: #9a5200; border: 1px solid #e8c06a; }
+.tag-jubu  { background: #f2effe; color: #5c3db5; border: 1px solid #b09ee8; }
+
+.case-row { display: flex; gap: 10px; align-items: flex-start; padding: 11px 14px; background: #fffbf2; border: 1px solid #f0d080; border-radius: 10px; margin-bottom: 9px; font-size: 12.5px; }
+.case-row:last-child { margin-bottom: 0; }
+.case-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.case-text { line-height: 1.6; color: #5a4200; }
+.case-text strong { color: #3a2800; }
+
+.tip-box { background: #f0f5ff; border: 1px solid #c0d4f5; border-radius: 12px; padding: 16px 20px; font-size: 13px; line-height: 1.7; color: #2d4a8a; }
+.tip-box strong { font-weight: 700; }
+
+/* ── Print ── */
+@media print {
+  .app-header { display: none; }
+  .tab-content { display: block !important; }
+  body { background: #fff; }
+  .card, .section-card, .angle-card { break-inside: avoid; border: 1px solid #ddd; }
+  .photo-slot input[type="file"] { display: none; }
+  .photo-remove { display: none !important; }
+  .nav { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ App header ══ -->
+<div class="app-header">
+  <div class="app-title">终身瘦 · 客户初筛工具</div>
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('form', this)">📋 初筛评估表</button>
+    <button class="tab-btn" onclick="switchTab('guide', this)">📸 体态照片指南</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     TAB 1 — 初筛评估表
+══════════════════════════════════ -->
+<div id="tab-form" class="tab-content active">
+<div class="container">
+
+  <!-- Stepper -->
+  <div class="stepper" id="stepper">
+    <div class="step-label"><div class="sd active" id="sd0">1</div><span id="sl0" class="active">基础信息</span></div>
+    <div class="sl"></div>
+    <div class="step-label"><div class="sd" id="sd1">2</div><span id="sl1">口味偏好</span></div>
+    <div class="sl"></div>
+    <div class="step-label"><div class="sd" id="sd2">3</div><span id="sl2">饮食习惯</span></div>
+    <div class="sl"></div>
+    <div class="step-label"><div class="sd" id="sd3">4</div><span id="sl3">身体情况</span></div>
+    <div class="sl"></div>
+    <div class="step-label"><div class="sd" id="sd4">5</div><span id="sl4">健康问题</span></div>
+    <div class="sl"></div>
+    <div class="step-label"><div class="sd" id="sd5">✓</div><span id="sl5">体质报告</span></div>
+  </div>
+
+  <!-- Step 1 -->
+  <div id="p0">
+    <div class="card">
+      <div class="card-title"><span class="num">一</span>基础信息</div>
+      <div class="fgrid">
+        <div class="fg"><span class="fl">姓名</span><input type="text" id="v_name" placeholder="请填写"></div>
+        <div class="fg"><span class="fl">年龄</span><input type="number" id="v_age" placeholder="岁"></div>
+        <div class="fg"><span class="fl">身高</span><input type="number" id="v_h" placeholder="cm"></div>
+        <div class="fg"><span class="fl">体重</span><input type="number" id="v_w" placeholder="kg"></div>
+      </div>
+      <div class="fg" style="margin-top:12px"><span class="fl">生活所在地</span><input type="text" id="v_city" placeholder="城市/地区"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="num">二</span>初始尺寸记录 <span style="font-size:11px;font-weight:400;color:#aaa">（后期体重停滞时对比围度变化）</span></div>
+      <div class="fgrid">
+        <div class="fg"><span class="fl">腰围 (cm)</span><input type="number" id="v_waist" placeholder="cm"></div>
+        <div class="fg"><span class="fl">大腿围 (cm)</span><input type="number" id="v_thigh" placeholder="cm"></div>
+        <div class="fg"><span class="fl">小腿围 (cm)</span><input type="number" id="v_calf" placeholder="cm"></div>
+      </div>
+      <div style="margin-top:16px">
+        <span class="fl">体态照片（正面 / 侧面 / 背面）</span>
+        <p style="font-size:11px;color:#bbb;margin:3px 0 10px">穿运动内衣内裤拍摄 · 点击上传 · 照片仅存于本地，不上传服务器</p>
+        <div class="photo-upload-row">
+          <div>
+            <div class="photo-slot" id="slot_front">
+              <input type="file" accept="image/*" onchange="loadPhoto('front',this)">
+              <div class="photo-preview" id="prev_front"></div>
+              <div class="photo-placeholder"><span class="p-icon">📷</span><span class="p-label">正面照</span><span class="p-hint">点击上传</span></div>
+              <button class="photo-remove" onclick="removePhoto(event,'front')">✕</button>
+            </div>
+            <div class="photo-slot-label">正面</div>
+          </div>
+          <div>
+            <div class="photo-slot" id="slot_side">
+              <input type="file" accept="image/*" onchange="loadPhoto('side',this)">
+              <div class="photo-preview" id="prev_side"></div>
+              <div class="photo-placeholder"><span class="p-icon">📷</span><span class="p-label">侧面照</span><span class="p-hint">最关键</span></div>
+              <button class="photo-remove" onclick="removePhoto(event,'side')">✕</button>
+            </div>
+            <div class="photo-slot-label">侧面（最关键）</div>
+          </div>
+          <div>
+            <div class="photo-slot" id="slot_back">
+              <input type="file" accept="image/*" onchange="loadPhoto('back',this)">
+              <div class="photo-preview" id="prev_back"></div>
+              <div class="photo-placeholder"><span class="p-icon">📷</span><span class="p-label">背面照</span><span class="p-hint">点击上传</span></div>
+              <button class="photo-remove" onclick="removePhoto(event,'back')">✕</button>
+            </div>
+            <div class="photo-slot-label">背面</div>
+          </div>
+        </div>
+        <div class="fg" style="margin-top:12px">
+          <span class="fl">体态观察备注</span>
+          <textarea id="v_photo" rows="2" placeholder="如：腹部前突（局部信号）、背部厚实（糖性信号）、按压凹陷（水肿信号）…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="nav"><button class="btn-next" onclick="go(1)">下一步 →</button></div>
+  </div>
+
+  <!-- Step 2 -->
+  <div id="p1" style="display:none">
+    <div class="card">
+      <div class="card-title"><span class="num">三</span>近半年口味偏好</div>
+      <p class="hint">每月可多选，口味持续偏向某类是判断体质的重要信号</p>
+      <div id="taste-c"></div>
+    </div>
+    <div class="nav">
+      <button class="btn-back" onclick="go(0)">← 上一步</button>
+      <button class="btn-next" onclick="go(2)">下一步 →</button>
+    </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div id="p2" style="display:none">
+    <div class="card">
+      <div class="card-title"><span class="num">四</span>饮食规律与习惯</div>
+      <div class="section-row">
+        <div class="fl" style="margin-bottom:8px">主食（米饭/面/碳水）占每餐比例</div>
+        <div class="rps" id="g_carb">
+          <div class="rp" data-v="low"  onclick="sr('g_carb',this)">10%–30%（少吃主食）</div>
+          <div class="rp" data-v="mid"  onclick="sr('g_carb',this)">40%–60%（正常）</div>
+          <div class="rp" data-v="high" onclick="sr('g_carb',this)">70%–90%（主食为主）</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="section-row">
+        <div class="fl" style="margin-bottom:8px">饮食规律性</div>
+        <div class="rps" id="g_reg">
+          <div class="rp" data-v="regular"   onclick="sr('g_reg',this)">规律（三餐定时）</div>
+          <div class="rp" data-v="irregular" onclick="sr('g_reg',this)">不规律（漏餐 / 暴食）</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="section-row">
+        <div class="fl" style="margin-bottom:8px">是否喜爱零食</div>
+        <div class="rps" id="g_snack">
+          <div class="rp" data-v="no"  onclick="sr('g_snack',this)">不爱吃</div>
+          <div class="rp" data-v="yes" onclick="sr('g_snack',this)">喜欢、经常吃</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="section-row">
+        <div class="fl" style="margin-bottom:8px">喝酒习惯（含啤酒）</div>
+        <div class="rps" id="g_drink">
+          <div class="rp" data-v="no"  onclick="sr('g_drink',this)">不喝</div>
+          <div class="rp" data-v="occ" onclick="sr('g_drink',this)">偶尔（每月几次）</div>
+          <div class="rp" data-v="yes" onclick="sr('g_drink',this)">经常喝</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="num">五</span>饮食偏好记录</div>
+      <div class="fgrid" style="margin-bottom:14px">
+        <div class="fg"><span class="fl">最想吃的零食（前五）</span><textarea id="v_snacks" rows="2" placeholder="如：饼干、糖、薯片…"></textarea></div>
+        <div class="fg"><span class="fl">最想喝的饮品（前五）</span><textarea id="v_drinks" rows="2" placeholder="如：奶茶、可乐、果汁…"></textarea></div>
+        <div class="fg"><span class="fl">最想吃的水果（前五）</span><textarea id="v_fruits" rows="2" placeholder="如：西瓜、葡萄、芒果…"></textarea></div>
+        <div class="fg"><span class="fl">不喜欢的蔬菜</span><textarea id="v_vegs" rows="2" placeholder="如：苦瓜、菠菜…"></textarea></div>
+      </div>
+      <div style="display:flex;gap:24px;flex-wrap:wrap">
+        <div><div class="fl" style="margin-bottom:7px">是否吃海鲜</div><div class="rps" id="g_sea"><div class="rp" data-v="yes" onclick="sr('g_sea',this)">是</div><div class="rp" data-v="no" onclick="sr('g_sea',this)">否</div></div></div>
+        <div><div class="fl" style="margin-bottom:7px">牛猪鸭鸡羊是否都吃</div><div class="rps" id="g_meat"><div class="rp" data-v="yes" onclick="sr('g_meat',this)">都吃</div><div class="rp" data-v="no" onclick="sr('g_meat',this)">有不吃的</div></div></div>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="btn-back" onclick="go(1)">← 上一步</button>
+      <button class="btn-next" onclick="go(3)">下一步 →</button>
+    </div>
+  </div>
+
+  <!-- Step 4 -->
+  <div id="p3" style="display:none">
+    <div class="card">
+      <div class="card-title"><span class="num">六</span>减肥史 &amp; 身体情况</div>
+      <div class="section-row">
+        <div class="fl" style="margin-bottom:8px">减肥经历（可多选）</div>
+        <div class="cgrid" id="g_hist">
+          <div class="ci" data-v="fail"    onclick="tc(this,'g_hist')"><div class="cb"></div><span class="cl">多次减肥反弹</span></div>
+          <div class="ci" data-v="pills"   onclick="tc(this,'g_hist')"><div class="cb"></div><span class="cl">服过减肥药</span></div>
+          <div class="ci" data-v="massage" onclick="tc(this,'g_hist')"><div class="cb"></div><span class="cl">手法/仪器减肥</span></div>
+          <div class="ci" data-v="fasting" onclick="tc(this,'g_hist')"><div class="cb"></div><span class="cl">极端节食/断食</span></div>
+          <div class="ci" data-v="first"   onclick="tc(this,'g_hist')"><div class="cb"></div><span class="cl">首次尝试减肥</span></div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="section-row">
+        <div class="fl" style="margin-bottom:8px">久坐情况</div>
+        <div class="rps" id="g_sit">
+          <div class="rp" data-v="no"  onclick="sr('g_sit',this)">常走动（轻体力工作）</div>
+          <div class="rp" data-v="mid" onclick="sr('g_sit',this)">4–6小时/天</div>
+          <div class="rp" data-v="yes" onclick="sr('g_sit',this)">6小时以上（久坐为主）</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="section-row"><div class="fl" style="margin-bottom:7px">肥胖起因</div><textarea id="v_cause" rows="2" placeholder="如：生育后、压力大、长期加班、激素类药物…"></textarea></div>
+      <div class="section-row"><div class="fl" style="margin-bottom:7px">曾用减肥方式</div><textarea id="v_method" rows="2" placeholder="如：节食、跑步、针灸、代餐、埋线…"></textarea></div>
+    </div>
+    <div class="nav">
+      <button class="btn-back" onclick="go(2)">← 上一步</button>
+      <button class="btn-next" onclick="go(4)">下一步 →</button>
+    </div>
+  </div>
+
+  <!-- Step 5 -->
+  <div id="p4" style="display:none">
+    <div class="card">
+      <div class="card-title"><span class="num">七</span>是否有以下健康问题</div>
+      <p class="hint">如实勾选，系统自动计入体质评分</p>
+      <div class="cgrid" id="g_hc">
+        <div class="ci" data-v="hormones" onclick="tc(this,'g_hc')"><div class="cb"></div><span class="cl">1. 服用激素</span></div>
+        <div class="ci" data-v="dpills"   onclick="tc(this,'g_hc')"><div class="cb"></div><span class="cl">2. 服用减肥药</span></div>
+        <div class="ci" data-v="supps"    onclick="tc(this,'g_hc')"><div class="cb"></div><span class="cl">3. 服用保健品</span></div>
+        <div class="ci" data-v="dep"      onclick="tc(this,'g_hc')"><div class="cb"></div><span class="cl">4. 抑郁</span></div>
+        <div class="ci" data-v="anx"      onclick="tc(this,'g_hc')"><div class="cb"></div><span class="cl">5. 焦虑</span></div>
+        <div class="ci" data-v="meds"     onclick="tc(this,'g_hc')"><div class="cb"></div><span class="cl">6. 正在服药</span></div>
+        <div class="ci" data-v="const"    onclick="tc(this,'g_hc')"><div class="cb"></div><span class="cl">7. 便秘</span></div>
+        <div class="ci" data-v="period"   onclick="tc(this,'g_hc')"><div class="cb"></div><span class="cl">8. 月经不调</span></div>
+        <div class="ci" data-v="t2d"      onclick="tc(this,'g_hc')"><div class="cb"></div><span class="cl">9. 二型糖尿病</span></div>
+        <div class="ci" data-v="bfeed"    onclick="tc(this,'g_hc')"><div class="cb"></div><span class="cl">10. 哺乳期</span></div>
+        <div class="ci" data-v="hlipid"   onclick="tc(this,'g_hc')"><div class="cb"></div><span class="cl">11. 高血脂</span></div>
+        <div class="ci" data-v="hbp"      onclick="tc(this,'g_hc')"><div class="cb"></div><span class="cl">12. 高血压</span></div>
+        <div class="ci" data-v="hglu"     onclick="tc(this,'g_hc')"><div class="cb"></div><span class="cl">13. 高血糖</span></div>
+        <div class="ci" data-v="huric"    onclick="tc(this,'g_hc')"><div class="cb"></div><span class="cl">14. 高尿酸血</span></div>
+        <div class="ci" data-v="preg"     onclick="tc(this,'g_hc')"><div class="cb"></div><span class="cl">15. 怀孕</span></div>
+        <div class="ci" data-v="cold"     onclick="tc(this,'g_hc')"><div class="cb"></div><span class="cl">16. 四肢冰凉</span></div>
+        <div class="ci" data-v="insomnia" onclick="tc(this,'g_hc')"><div class="cb"></div><span class="cl">17. 失眠</span></div>
+        <div class="ci" data-v="dys"      onclick="tc(this,'g_hc')"><div class="cb"></div><span class="cl">18. 痛经</span></div>
+        <div class="ci" data-v="fatigue"  onclick="tc(this,'g_hc')"><div class="cb"></div><span class="cl">19. 疲乏</span></div>
+        <div class="ci" data-v="pcos"     onclick="tc(this,'g_hc')"><div class="cb"></div><span class="cl">20. 多囊卵巢综合征</span></div>
+        <div class="ci" data-v="acan"     onclick="tc(this,'g_hc')"><div class="cb"></div><span class="cl">21. 黑棘皮病</span></div>
+        <div class="ci" data-v="skin"     onclick="tc(this,'g_hc')"><div class="cb"></div><span class="cl">22. 皮肤弹性缺失</span></div>
+        <div class="ci" data-v="hypert"   onclick="tc(this,'g_hc')"><div class="cb"></div><span class="cl">23. 甲亢</span></div>
+        <div class="ci" data-v="hypot"    onclick="tc(this,'g_hc')"><div class="cb"></div><span class="cl">24. 甲减</span></div>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="btn-back" onclick="go(3)">← 上一步</button>
+      <button class="btn-next" onclick="calc()">生成体质报告 →</button>
+    </div>
+  </div>
+
+  <!-- Step 6: Results -->
+  <div id="p5" style="display:none">
+    <div id="res"></div>
+    <div class="nav">
+      <button class="btn-back" onclick="go(4)">← 返回修改</button>
+      <button class="btn-print" onclick="window.print()">打印 / 存档</button>
+      <button class="btn-next" onclick="resetAll()">新建客户 →</button>
+    </div>
+  </div>
+
+</div><!-- /container -->
+</div><!-- /tab-form -->
+
+
+<!-- ══════════════════════════════════
+     TAB 2 — 体态照片指南
+══════════════════════════════════ -->
+<div id="tab-guide" class="tab-content">
+<div class="container">
+
+  <div class="guide-intro">
+    <h2>体态照片判断指南</h2>
+    <p>三角度照片结合问卷，精准锁定肥胖体质</p>
+  </div>
+
+  <!-- Three angles -->
+  <div class="angle-grid">
+    <div class="angle-card">
+      <div class="angle-icon">🧍</div>
+      <div class="angle-name">正面照</div>
+      <ul class="point-list">
+        <li>脂肪左右是否对称</li>
+        <li>手臂是否有松垮感</li>
+        <li>腹部圆凸（局部）vs 整体偏胖（水肿）</li>
+        <li>大腿橘皮纹正面可见程度</li>
+      </ul>
+    </div>
+    <div class="angle-card key-card">
+      <div class="key-badge">最关键</div>
+      <div class="angle-icon">🚶</div>
+      <div class="angle-name">侧面照</div>
+      <ul class="point-list">
+        <li>腹部前突型（局部/啤酒肚）vs 整体向外弧（糖性）</li>
+        <li>背部是否厚实（糖性强信号）</li>
+        <li>皮肤是否明显下垂松弛（顽固性）</li>
+        <li>臀部脂肪是否堆积下坠</li>
+      </ul>
+    </div>
+    <div class="angle-card">
+      <div class="angle-icon">🚶‍♀️</div>
+      <div class="angle-name">背面照</div>
+      <ul class="point-list">
+        <li>背部脂肪厚度</li>
+        <li>腰部"游泳圈"分层感</li>
+        <li>大腿背侧橘皮是否明显</li>
+        <li>整体肉质紧实 vs 松垮下坠</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Signal table -->
+  <div class="section-card">
+    <div class="section-title"><span class="si">🔍</span>视觉特征 → 体质对应表</div>
+    <table class="signal-table">
+      <thead>
+        <tr><th style="width:40%">照片所见特征</th><th style="width:18%">观察角度</th><th>体质信号</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>腹部整体向外弧、背部厚实</td><td>侧面</td><td><span class="tag tag-tang">🍬 糖性</span></td></tr>
+        <tr><td>大腿、臀部橘皮纹明显</td><td>正面 / 背面</td><td><span class="tag tag-tang">🍬 糖性</span></td></tr>
+        <tr><td>皮肤弹性差、整体有下垂感</td><td>侧面 / 背面</td><td><span class="tag tag-tang">🍬 糖性</span><span class="tag tag-wangu">🔄 顽固</span></td></tr>
+        <tr><td>按压皮肤有凹陷（不回弹）</td><td>正面 / 侧面</td><td><span class="tag tag-shui">💧 水肿</span></td></tr>
+        <tr><td>整体虚胖、身体沉重感</td><td>正面</td><td><span class="tag tag-shui">💧 水肿</span></td></tr>
+        <tr><td>肉质整体松垮下坠、弹性缺失</td><td>背面 / 侧面</td><td><span class="tag tag-wangu">🔄 顽固</span></td></tr>
+        <tr><td>腹部明显前突、腰腹圆润</td><td>侧面</td><td><span class="tag tag-jubu">🎯 局部</span></td></tr>
+        <tr><td>腰部"游泳圈"分层感明显</td><td>背面</td><td><span class="tag tag-jubu">🎯 局部</span></td></tr>
+        <tr><td>上半身偏瘦、下腹局部突出</td><td>正面 / 侧面</td><td><span class="tag tag-jubu">🎯 局部</span></td></tr>
+        <tr><td>脂肪左右明显不对称</td><td>正面</td><td><span class="tag tag-yan">🧂 盐性</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Case examples -->
+  <div class="section-card">
+    <div class="section-title"><span class="si">💡</span>照片修正问卷判断的典型案例</div>
+    <div class="case-row">
+      <span class="case-icon">📋</span>
+      <div class="case-text"><strong>客户说"感觉有点胖"，但侧面照腹部明显前突</strong><br>→ 局部肥胖权重加重，优先排查喝酒习惯、久坐、饮食规律性</div>
+    </div>
+    <div class="case-row">
+      <span class="case-icon">📋</span>
+      <div class="case-text"><strong>背面照肉质整体松垮下坠</strong><br>→ 顽固性可能性提升，追问减肥反弹史、是否服过减肥药</div>
+    </div>
+    <div class="case-row">
+      <span class="case-icon">📋</span>
+      <div class="case-text"><strong>侧面照背部特别厚实、腹部整体弧度大（非前突）</strong><br>→ 糖性体质强信号，结合口味偏甜、饭后困倦进一步确认</div>
+    </div>
+    <div class="case-row">
+      <span class="case-icon">📋</span>
+      <div class="case-text"><strong>正面照皮肤按压有明显凹陷、整体虚胖感</strong><br>→ 水肿型权重提升，关注饮食偏素、喝水排尿情况、疲劳感</div>
+    </div>
+    <div class="case-row">
+      <span class="case-icon">📋</span>
+      <div class="case-text"><strong>三张照片整体匀称但下腹突出、腰腹一圈脂肪</strong><br>→ 局部肥胖为主，非全身性问题，调理方向与整体肥胖完全不同</div>
+    </div>
+  </div>
+
+  <div class="tip-box">
+    <strong>使用方式：</strong>让客户穿运动内衣内裤，拍正面、侧面、背面三张照片，连同填好的初筛评估表一起发给我。对照这份视觉特征表，结合问卷评分，给出更精准的体质判断和调理方案。
+  </div>
+
+</div><!-- /container -->
+</div><!-- /tab-guide -->
+
+
+<script>
+// ── Tab switch ──
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ── Photo upload ──
+const photoData = { front: null, side: null, back: null };
+function loadPhoto(key, input) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    photoData[key] = e.target.result;
+    const slot = document.getElementById('slot_' + key);
+    document.getElementById('prev_' + key).style.backgroundImage = 'url("' + e.target.result + '")';
+    slot.classList.add('has-img');
+  };
+  reader.readAsDataURL(file);
+}
+function removePhoto(evt, key) {
+  evt.preventDefault(); evt.stopPropagation();
+  photoData[key] = null;
+  const slot = document.getElementById('slot_' + key);
+  document.getElementById('prev_' + key).style.backgroundImage = '';
+  slot.classList.remove('has-img');
+  slot.querySelector('input[type="file"]').value = '';
+}
+
+// ── Taste setup ──
+const months = ['近1个月','近2个月','近3个月','近4个月','近5个月','近6个月'];
+const tastes = [{t:'甜',c:'s-sweet'},{t:'咸',c:'s-salty'},{t:'辣',c:'s-spicy'},{t:'淡',c:'s-mild'}];
+const tdata = {}; months.forEach(m => tdata[m] = []);
+const tc2 = document.getElementById('taste-c');
+months.forEach(m => {
+  const row = document.createElement('div'); row.className = 'taste-row';
+  const label = document.createElement('span'); label.className = 'tm'; label.textContent = m;
+  const tps = document.createElement('div'); tps.className = 'tps';
+  tastes.forEach(({t,c}) => {
+    const p = document.createElement('span'); p.className = 'tp'; p.textContent = t;
+    p.onclick = () => { if (p.classList.contains(c)) { p.classList.remove(c); tdata[m] = tdata[m].filter(x => x !== t); } else { p.classList.add(c); tdata[m].push(t); } };
+    tps.appendChild(p);
+  });
+  row.appendChild(label); row.appendChild(tps); tc2.appendChild(row);
+});
+
+// ── State ──
+const rv = {}, cv = {};
+function sr(g, el) { document.querySelectorAll('#' + g + ' .rp').forEach(p => p.classList.remove('act')); el.classList.add('act'); rv[g] = el.dataset.v; }
+function tc(el, g) {
+  el.classList.toggle('sel'); el.querySelector('.cb').textContent = el.classList.contains('sel') ? '✓' : '';
+  if (!cv[g]) cv[g] = []; const v = el.dataset.v;
+  if (el.classList.contains('sel')) cv[g].push(v); else cv[g] = cv[g].filter(x => x !== v);
+}
+
+// ── Step navigation ──
+function go(n) {
+  for (let i = 0; i < 6; i++) {
+    const page = document.getElementById('p' + i); if (page) page.style.display = i === n ? '' : 'none';
+    const dot = document.getElementById('sd' + i); const lbl = document.getElementById('sl' + i);
+    if (dot) { dot.classList.remove('active','done'); if (i < n) dot.classList.add('done'); else if (i === n) dot.classList.add('active'); }
+    if (lbl) { lbl.classList.remove('active','done'); if (i < n) lbl.classList.add('done'); else if (i === n) lbl.classList.add('active'); }
+  }
+  window.scrollTo(0, 0);
+}
+
+// ── Scoring ──
+function calc() {
+  let s = {tang:0, yan:0, shui:0, wangu:0, jubu:0};
+  Object.values(tdata).forEach(arr => arr.forEach(t => { if(t==='甜')s.tang+=1; if(t==='咸')s.yan+=1; if(t==='辣')s.yan+=0.5; if(t==='淡')s.shui+=0.5; }));
+  if(rv.g_carb==='high')s.tang+=2; if(rv.g_carb==='mid')s.tang+=1;
+  if(rv.g_snack==='yes')s.tang+=1;
+  if(rv.g_drink==='yes')s.jubu+=2; if(rv.g_drink==='occ')s.jubu+=0.5;
+  if(rv.g_reg==='irregular')s.jubu+=1;
+  if(rv.g_sit==='yes')s.jubu+=2; if(rv.g_sit==='mid')s.jubu+=0.5;
+  const dh=cv.g_hist||[];
+  if(dh.includes('fail'))s.wangu+=3; if(dh.includes('pills'))s.wangu+=3;
+  if(dh.includes('massage'))s.wangu+=1; if(dh.includes('fasting'))s.wangu+=1;
+  const hmap={hormones:{wangu:2},dpills:{wangu:3},supps:{wangu:1},dep:{yan:1},anx:{yan:2},meds:{wangu:1},const:{tang:1,shui:1},period:{wangu:1,yan:1},t2d:{tang:3},bfeed:{wangu:1},hlipid:{jubu:2,tang:1},hbp:{yan:3},hglu:{tang:3},huric:{jubu:2},cold:{shui:2},insomnia:{yan:2},dys:{yan:1},fatigue:{shui:1,tang:1},pcos:{wangu:2},acan:{tang:3},skin:{tang:1,wangu:1},hypert:{wangu:1},hypot:{yan:2,wangu:1}};
+  (cv.g_hc||[]).forEach(k=>{if(hmap[k])Object.entries(hmap[k]).forEach(([x,v])=>s[x]+=v);});
+
+  const types=[
+    {id:'tang', name:'糖性肥胖',    sub:'高碳水·胰岛素抵抗型',    col:'#c94070',bg:'#fdf0f5'},
+    {id:'yan',  name:'盐性·压力型', sub:'高皮质醇·自律神经紊乱型', col:'#2d5cb8',bg:'#eef4fd'},
+    {id:'shui', name:'水肿型肥胖',  sub:'气虚·湿气·代谢滞型',     col:'#0e7a5a',bg:'#edf9f3'},
+    {id:'wangu',name:'顽固性肥胖',  sub:'多次反弹·代谢受损型',     col:'#9a5200',bg:'#fef8ec'},
+    {id:'jubu', name:'局部肥胖',    sub:'腹部·结构性堆脂型',       col:'#5c3db5',bg:'#f2effe'},
+  ];
+  const sorted=[...types].sort((a,b)=>s[b.id]-s[a.id]);
+  const mx=Math.max(...types.map(t=>s[t.id]));
+  const mxp=Math.max(mx,8);
+  const wins=types.filter(t=>s[t.id]===mx&&mx>0);
+
+  const nm=document.getElementById('v_name').value||'客户';
+  const age=document.getElementById('v_age').value, ht=document.getElementById('v_h').value, wt=document.getElementById('v_w').value;
+  const waist=document.getElementById('v_waist').value, thigh=document.getElementById('v_thigh').value, calf=document.getElementById('v_calf').value;
+  const photo=document.getElementById('v_photo').value, cause=document.getElementById('v_cause').value, meth=document.getElementById('v_method').value;
+  const snk=document.getElementById('v_snacks').value, drk=document.getElementById('v_drinks').value, frt=document.getElementById('v_fruits').value;
+  const bmi=(ht&&wt)?(wt/((ht/100)**2)).toFixed(1):'—';
+  const today=new Date().toLocaleDateString('zh-CN');
+
+  let html=`<div class="card"><div class="card-title">客户档案 <span style="font-size:11px;font-weight:400;color:#bbb;margin-left:auto">${today}</span></div>
+  <div class="profile-card">
+    <div class="profile-row">
+      ${nm?`<span><span class="pk">姓名</span><span class="pv">${nm}</span></span>`:''}
+      ${age?`<span><span class="pk">年龄</span><span class="pv">${age}岁</span></span>`:''}
+      ${ht?`<span><span class="pk">身高</span><span class="pv">${ht}cm</span></span>`:''}
+      ${wt?`<span><span class="pk">体重</span><span class="pv">${wt}kg</span></span>`:''}
+      ${(ht&&wt)?`<span><span class="pk">BMI</span><span class="pv">${bmi}</span></span>`:''}
+    </div>
+    ${(waist||thigh||calf)?`<div class="profile-row" style="margin-top:8px;padding-top:8px;border-top:1px solid #ede9e2">
+      ${waist?`<span><span class="pk">腰围</span><span class="pv">${waist}cm</span></span>`:''}
+      ${thigh?`<span><span class="pk">大腿围</span><span class="pv">${thigh}cm</span></span>`:''}
+      ${calf?`<span><span class="pk">小腿围</span><span class="pv">${calf}cm</span></span>`:''}
+    </div>`:''}
+    ${cause?`<div style="margin-top:8px;padding-top:8px;border-top:1px solid #ede9e2;font-size:12px"><span class="pk">肥胖起因：</span>${cause}</div>`:''}
+    ${meth?`<div style="margin-top:5px;font-size:12px"><span class="pk">曾用减肥方式：</span>${meth}</div>`:''}
+    ${snk?`<div style="margin-top:5px;font-size:12px"><span class="pk">偏好零食：</span>${snk}</div>`:''}
+    ${drk?`<div style="margin-top:5px;font-size:12px"><span class="pk">偏好饮品：</span>${drk}</div>`:''}
+    ${frt?`<div style="margin-top:5px;font-size:12px"><span class="pk">偏好水果：</span>${frt}</div>`:''}
+    ${photo?`<div style="margin-top:5px;font-size:12px"><span class="pk">体态观察备注：</span>${photo}</div>`:''}
+  </div>
+  ${(photoData.front||photoData.side||photoData.back)?`
+  <div style="margin-top:10px">
+    <div style="font-size:12px;color:#999;margin-bottom:8px">体态照片</div>
+    <div class="report-photos">
+      ${photoData.front?`<div class="report-photo-wrap"><img class="report-photo-img" src="${photoData.front}"><div class="report-photo-lbl">正面</div></div>`:'<div></div>'}
+      ${photoData.side?`<div class="report-photo-wrap"><img class="report-photo-img" src="${photoData.side}"><div class="report-photo-lbl">侧面</div></div>`:'<div></div>'}
+      ${photoData.back?`<div class="report-photo-wrap"><img class="report-photo-img" src="${photoData.back}"><div class="report-photo-lbl">背面</div></div>`:'<div></div>'}
+    </div>
+  </div>`:''}
+</div>`;
+
+  html+=`<div class="card"><div class="card-title">体质评估结果</div>`;
+  if(mx>0){const wlabel=wins.length===1?wins[0].name:wins.map(w=>w.name).join(' + ');html+=`<div class="result-badge" style="background:${wins[0].bg};border:1px solid ${wins[0].col};color:${wins[0].col}">主导体质：${wlabel}${wins.length>1?'（复合体质）':''}</div>`;}
+  else html+=`<p style="font-size:13px;color:#aaa;margin-bottom:12px">信息不足，请补充问卷内容后重新生成</p>`;
+  sorted.forEach(t=>{const sc=Math.round(s[t.id]*10)/10;const pct=mxp>0?Math.round(sc/mxp*100):0;const isW=wins.some(w=>w.id===t.id)&&mx>0;html+=`<div class="rt${isW?' winner':''}" ${isW?`style="border-color:${t.col}"`:''}><div class="rh"><div class="rdot" style="background:${t.bg};border:1.5px solid ${t.col}"></div><span class="rname" ${isW?`style="color:${t.col}"`:''}>${t.name}</span><span class="rsub">${t.sub}</span><span class="rscore" ${isW?`style="color:${t.col}"`:''}>${sc}分</span></div><div class="btrack"><div class="bfill" id="bf_${t.id}" style="width:0;${isW?`background:${t.col}`:''}" data-w="${pct}"></div></div></div>`;});
+  html+=`</div>`;
+
+  const sigs=[]; const hc=cv.g_hc||[];
+  if(hc.includes('hbp'))sigs.push('高血压 → 盐性·压力型强信号，皮质醇偏高');
+  if(hc.includes('hglu')||hc.includes('t2d'))sigs.push('高血糖 / 二型糖尿病 → 糖性体质强信号');
+  if(hc.includes('acan'))sigs.push('黑棘皮病 → 糖性·胰岛素抵抗高风险，需优先干预');
+  if(hc.includes('pcos'))sigs.push('多囊卵巢综合征 → 顽固性风险，调理周期较长');
+  if(hc.includes('hypot'))sigs.push('甲减 → 盐性 + 顽固性复合信号，基础代谢率偏低');
+  if(hc.includes('cold'))sigs.push('四肢冰凉 → 气虚水肿型信号，阳气不足');
+  if(hc.includes('insomnia'))sigs.push('失眠 → 盐性·压力型核心症状，自律神经紊乱');
+  if((cv.g_hist||[]).includes('fail'))sigs.push('多次减肥反弹史 → 顽固性肥胖主要判断依据');
+  if((cv.g_hist||[]).includes('pills')||hc.includes('dpills'))sigs.push('曾服减肥药 → 代谢受损风险，需先修复代谢再减脂');
+  if(hc.includes('preg'))sigs.push('当前怀孕 → 不建议进行减脂调理，请告知注意事项');
+  if(hc.includes('bfeed'))sigs.push('哺乳期 → 调理方案需特别谨慎，避免影响乳汁');
+  if(sigs.length)html+=`<div class="card"><div class="card-title">关键信号提示</div>${sigs.map(s=>`<div class="signal"><span class="icon">▲</span><span>${s}</span></div>`).join('')}</div>`;
+
+  document.getElementById('res').innerHTML=html;
+  go(5);
+  setTimeout(()=>{document.querySelectorAll('.bfill').forEach(el=>{el.style.transition='width .7s cubic-bezier(.4,0,.2,1)';el.style.width=el.dataset.w+'%';});},120);
+}
+
+// ── Reset ──
+function resetAll(){
+  ['v_name','v_age','v_h','v_w','v_city','v_waist','v_thigh','v_calf','v_photo','v_snacks','v_drinks','v_fruits','v_vegs','v_cause','v_method'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['front','side','back'].forEach(k=>{photoData[k]=null;const slot=document.getElementById('slot_'+k);const prev=document.getElementById('prev_'+k);if(prev)prev.style.backgroundImage='';if(slot){slot.classList.remove('has-img');const inp=slot.querySelector('input[type="file"]');if(inp)inp.value='';}});
+  months.forEach(m=>tdata[m]=[]);
+  document.querySelectorAll('.tp').forEach(p=>p.className='tp');
+  document.querySelectorAll('.rp').forEach(p=>p.classList.remove('act'));
+  Object.keys(rv).forEach(k=>delete rv[k]);
+  document.querySelectorAll('.ci').forEach(el=>{el.classList.remove('sel');el.querySelector('.cb').textContent='';});
+  Object.keys(cv).forEach(k=>delete cv[k]);
+  go(0);
+}
+</script>
+</body>
+</html>
